@@ -1,0 +1,49 @@
+{
+  "name": "@west-duo/fuzzy-ko",
+  "version": "0.1.0",
+  "description": "Korean-aware fuzzy search: 초성, 자모 오타, 띄어쓰기 무시, 쉼표·| 다중 검색. Zero dependencies.",
+  "license": "MIT",
+  "author": "seominugi",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/west-duo/fuzzy-ko.git"
+  },
+  "keywords": [
+    "fuzzy",
+    "search",
+    "korean",
+    "hangul",
+    "choseong",
+    "typo",
+    "초성"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "bench": "npm run build && node --expose-gc bench/bench.mjs",
+    "fixtures": "node scripts/make-fixtures.mjs",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "~5.9.3",
+    "vitest": "^3.2.7"
+  }
+}
