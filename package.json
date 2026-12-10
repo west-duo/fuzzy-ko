@@ -36,10 +36,11 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "npm run build && node --test test/golden.test.mjs",
+    "test": "npm run build && node --test test/synthetic.test.mjs",
     "bench": "npm run build && node --expose-gc bench/bench.mjs",
     "fixtures": "node scripts/make-fixtures.mjs",
-    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+    "prepublishOnly": "npm run typecheck && npm test && npm run test:golden",
+    "test:golden": "npm run build && node --test test/golden.test.mjs"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

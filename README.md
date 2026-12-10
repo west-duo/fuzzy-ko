@@ -14,16 +14,16 @@ npm install @west-duo/fuzzy-ko
 import { createFuzzyIndex, highlight } from '@west-duo/fuzzy-ko'
 
 const items = [
-  { name: '카오스 오브', en: 'Chaos Orb', effects: ['화폐'] },
-  { name: '신성한 오브', en: 'Divine Orb', effects: ['화폐'] },
+  { name: '푸른 수정', en: 'Blue Crystal', effects: ['재료'] },
+  { name: '붉은 수정', en: 'Red Crystal', effects: ['재료'] },
 ]
 const index = createFuzzyIndex(items, {
   fields: item => [item.name, item.en, ...item.effects],
   primary: 2,
 })
-index.search('ㅋㅇㅅ ㅇㅂ', { limit: 5 })
-index.search('chaos | divine')
-index.count('오브')
+index.search('ㅍㄹ ㅅㅈ', { limit: 5 })
+index.search('blue | red')
+index.count('수정')
 index.update(items)
 highlight("Rogue's Mark", 'rogues')
 // [{text: "Rogue's", match: true}, {text: ' Mark', match: false}]
@@ -46,11 +46,13 @@ highlight("Rogue's Mark", 'rogues')
 npm ci
 npm run typecheck
 npm test
+# maintainer only (local game text fixture required)
+npm run test:golden
 npm run bench
 npm pack --dry-run
 ```
 
-골든 정답 78개, 실사용 입력 37개 U 원본 동등성 및 상위 5개 스냅샷, API·성능 회귀 시험. 쉼표 포함 전체 이름 고정의 의도적 차이(점수/alt) 1개는 별도 검증합니다. 연구 원본 `research/u.mjs`는 비교 기준으로 유지합니다. 독립 검토에서 확인한 소수점/음수 혼동, 전각 구분자 분리, 고정 이름 동률 boost, Unicode 대소문자 회귀는 좁게 수정하고 별도 시험으로 고정했습니다. 조사 코퍼스와 동일하게 PoE2 경로석의 상위 속성 문구를 선택합니다. fixtures는 커밋된 파일로 외부 저장소 없이 시험할 수 있습니다. 재생성하려면 manifest에 고정된 정확한 커밋의 clean checkout에서(overlay는 권한 있는 작업자만 접근 가능):
+골든 정답 78개, 실사용 입력 37개 U 원본 동등성 및 상위 5개 스냅샷, API·성능 회귀 시험. 쉼표 포함 전체 이름 고정의 의도적 차이(점수/alt) 1개는 별도 검증합니다. 연구 원본 `research/u.mjs`는 비교 기준으로 유지합니다. 독립 검토에서 확인한 소수점/음수 혼동, 전각 구분자 분리, 고정 이름 동률 boost, Unicode 대소문자 회귀는 좁게 수정하고 별도 시험으로 고정했습니다. 조사 코퍼스와 동일하게 PoE2 경로석의 상위 속성 문구를 선택합니다. 공개 저장소에는 합성 데이터 기반 기본 시험만 포함합니다. 실제 게임 원문 6개 코퍼스, U 스냅샷 및 실제 사례 입력은 Git에서 제외합니다. 유지보수자는 적법하게 보유한 로컬 사례 파일 test/cases.mjs를 준비하고 manifest에 고정된 정확한 커밋의 clean checkout에서 코퍼스를 생성할 수 있습니다(overlay는 권한 있는 작업자만 접근 가능). 공개 저장소의 기본 시험은 이 파일 없이 동작하며, 실제 골든 시험이 누락되면 test:golden 및 배포 전 검사는 명시적으로 실패합니다.
 
 ```sh
 npm run fixtures -- /path/to/poe-game-data /path/to/poe-loot-overlay
@@ -61,6 +63,6 @@ node scripts/make-u-snapshot.mjs
 
 ## English
 
-Zero-runtime-dependency Korean-aware fuzzy search for ESM. It supports Hangul initial consonants, jamo and Latin typo matching, whitespace-insensitive matching, OR alternatives separated by comma or pipe, ranked and deduplicated results, and NFC-preserving highlights. Use `createFuzzyIndex` with a field extractor; choose `primary` for the number of name fields. See the example above. Game-text fixtures are excluded from the published npm package and are not MIT-licensed; see the data notice.
+Zero-runtime-dependency Korean-aware fuzzy search for ESM. It supports Hangul initial consonants, jamo and Latin typo matching, whitespace-insensitive matching, OR alternatives separated by comma or pipe, ranked and deduplicated results, and NFC-preserving highlights. Use `createFuzzyIndex` with a field extractor; choose `primary` for the number of name fields. See the example above. Game-text fixtures and recorded queries are local-only and excluded from the current public tree and npm tarball. Public tests use invented examples; local golden tests require authorized inputs. The previous repository history is not rewritten by this change.
 
 License: MIT for code; game content belongs to Grinding Gear Games.

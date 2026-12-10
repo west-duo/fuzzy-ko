@@ -1,3 +1,14 @@
 node_modules/
 dist/
 *.tgz
+
+# Local game-text regression inputs and snapshots (do not redistribute)
+/test/fixtures/a1.json
+/test/fixtures/a2.json
+/test/fixtures/n1.json
+/test/fixtures/n2.json
+/test/fixtures/s1.json
+/test/fixtures/s2.json
+/test/fixtures/u-snapshot.json
+/test/cases.mjs
+/research/cases.mjs
