@@ -1,0 +1,29 @@
+{
+  "sources": {
+    "poe-game-data": {
+      "repo": "https://github.com/west-duo/poe-game-data",
+      "commit": "e2eb22fc943bde74bf575dada2d943c6eafc27c1",
+      "paths": [
+        "poe1/dict/{currency,uniques,items,stats}.json",
+        "poe2/dict/{currency,uniques,items,stats}.json"
+      ]
+    },
+    "poe-loot-overlay": {
+      "repo": "https://github.com/west-duo/poe-loot-overlay",
+      "commit": "ba38cd0db5ef6d02ba51747eb316f562f721a81c",
+      "paths": [
+        "src/shared/data/poe1-map-affixes.json",
+        "src/shared/data/poe2-map-affixes.json",
+        "src/shared/data/poe2-tablet-affixes.json"
+      ]
+    }
+  },
+  "counts": {
+    "n1": 5174,
+    "n2": 3800,
+    "a1": 135,
+    "a2": 119,
+    "s1": 14626,
+    "s2": 14824
+  }
+}

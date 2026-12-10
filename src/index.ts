@@ -1,4 +1,4 @@
-import { normalize, normalizeInto } from './normalize.js'
+import { halfwidth, normalize, normalizeInto } from './normalize.js'
 import { PRIMARY_BONUS, TYPO_MAX, prepareField, prepareToken, scoreToken, type Field, type Range, type Token } from './match.js'
 
 export { normalize } from './normalize.js'
@@ -55,7 +55,7 @@ export interface HighlightOptions {
 
 /** 검색어 → 「또는」 덩어리마다 조각. 조각 앞의 `~` 는 지운다(북마크 아틀라스의 옛 입력 습관). */
 export function parseQuery(query: string, separators: RegExp | null = DEFAULT_SEPARATORS): string[][] {
-  const parts = separators ? String(query ?? '').split(separators) : [String(query ?? '')]
+  const parts = separators ? halfwidth(String(query ?? '')).split(separators) : [String(query ?? '')]
   return parts
     .map((part) => normalize(part).split(' ').map((t) => t.replace(/^~+/, '')).filter(Boolean))
     .filter((tokens) => tokens.length > 0)
@@ -93,7 +93,7 @@ export function createFuzzyIndex<T>(items: readonly T[], options: FuzzyOptions<T
 
   /** 입력에 구분자가 있고 입력 전체가 어떤 이름과 똑같으면 그 줄을 맨 위에 둔다 — 「Jack, the Axe」 */
   const pinned = (query: string): Row<T>[] => {
-    if (!separators || String(query ?? '').split(separators).length < 2) return []
+    if (!separators || halfwidth(String(query ?? '')).split(separators).length < 2) return []
     const whole = normalize(query).replace(/ /g, '')
     if (!whole) return []
     const out: Row<T>[] = []
@@ -148,7 +148,7 @@ export function createFuzzyIndex<T>(items: readonly T[], options: FuzzyOptions<T
       const interleave = (lists: Row<T>[][]): void => {
         for (let i = 0; lists.some((l) => i < l.length); i++) for (const l of lists) if (i < l.length) take(l[i] as Row<T>)
       }
-      pin.forEach(take)
+      pin.sort(order).forEach(take)
       interleave(exact.map((l) => l.sort(order)))
       interleave(typo.map((l, a) => ((exact[a]?.length ?? 0) < typoBelow ? l.sort(order).slice(0, typoLimit) : [])))
       const limit = searchOptions.limit ?? Infinity

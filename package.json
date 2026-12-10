@@ -36,14 +36,13 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run",
+    "test": "npm run build && node --test test/golden.test.mjs",
     "bench": "npm run build && node --expose-gc bench/bench.mjs",
     "fixtures": "node scripts/make-fixtures.mjs",
     "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
-    "typescript": "~5.9.3",
-    "vitest": "^3.2.7"
+    "typescript": "~5.9.3"
   }
 }

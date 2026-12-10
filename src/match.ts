@@ -53,8 +53,8 @@ export interface Token {
 const HANGUL = /[가-힣]/
 const LATIN = /[a-z]/
 const JAMO = /[ㄱ-ㅣ]/
-const NUMBER = /^\d+(?:\.\d+)?%?$/
-const NUMBERS = /\d+(?:\.\d+)?%?/g
+const NUMBER = /^-?\d+(?:\.\d+)?%?$/
+const NUMBERS = /(?<!\d)-?\d+(?:\.\d+)?%?/g
 
 function initialCode(code: number): number {
   const i = code - 0xac00

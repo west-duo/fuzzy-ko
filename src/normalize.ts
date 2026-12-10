@@ -4,7 +4,7 @@
 //    NFKC 는 쓰지 않는다: 호환 자모(ㅋ U+314B)를 조합용 자모(U+110F)로 바꿔 초성 검색이 모두 깨진다.
 // 2) 전각 영숫자·기호(U+FF01–FF5E)와 전각 공백(U+3000)만 반각으로 옮긴다.
 // 3) 소문자로 바꾼다.
-// 4) ' ’ - . _ 는 지운다 — 「Rogue's」= 「rogues」, 「Gem-Cutter」= 「gemcutter」.
+// 4) ' ’ - . _ 는 지운다(숫자의 소수점·부호·범위 하이픈은 보존) — 「Rogue's」= 「rogues」, 「Gem-Cutter」= 「gemcutter」.
 // 5) 공백 여러 개는 하나로, 앞뒤 공백은 지운다.
 
 const STRIP = new Set(["'", '’', '-', '.', '_'])
@@ -14,11 +14,14 @@ function isSpace(c: number): boolean {
     c === 0x2028 || c === 0x2029 || c === 0x202f || c === 0x205f || c === 0x3000 || c === 0xfeff
 }
 
-/** 대소문자가 없는 한글(완성형·호환 자모)은 toLowerCase 를 건너뛴다 — 색인 시간이 줄어든다. */
-function lower(c: number, ch: string): string {
-  if (c >= 65 && c <= 90) return String.fromCharCode(c + 32)
-  if (c < 128 || (c >= 0xac00 && c <= 0xd7a3) || (c >= 0x3131 && c <= 0x318e)) return ch
-  return ch.toLowerCase()
+function halfCode(c: number): number {
+  return c === 0x3000 ? 32 : c >= 0xff01 && c <= 0xff5e ? c - 0xfee0 : c
+}
+
+function digit(c: number): boolean { return c >= 48 && c <= 57 }
+/** 구분자가 전각이어도 ASCII 구분자와 동일하게 처리한다. */
+export function halfwidth(value: string): string {
+  return value.replace(/[！-～　]/g, ch => String.fromCharCode(halfCode(ch.charCodeAt(0))))
 }
 
 /**
@@ -27,16 +30,24 @@ function lower(c: number, ch: string): string {
  */
 export function normalizeInto(value: string | null | undefined, from: number[] | null): string {
   const src = String(value ?? '').normalize('NFC')
+  const half = halfwidth(src)
+  // Whole-string case conversion preserves contextual casing (e.g. Greek final sigma).
+  const lowered = half.toLowerCase()
+  let offset = 0
   let out = ''
   let space = -1 // 내보내지 않은 공백이 시작된 원문 위치
   for (let i = 0; i < src.length; i++) {
-    let c = src.charCodeAt(i)
-    let ch = src[i] as string
-    if (c === 0x3000) { c = 32; ch = ' ' } else if (c >= 0xff01 && c <= 0xff5e) { c -= 0xfee0; ch = String.fromCharCode(c) }
-    const low = lower(c, ch)
+    const cp = half.codePointAt(i) as number
+    const ch = String.fromCodePoint(cp)
+    const low = lowered.slice(offset, offset + ch.toLowerCase().length)
+    offset += low.length
     for (let j = 0; j < low.length; j++) {
       const l = low[j] as string
-      if (STRIP.has(l)) continue
+      if (STRIP.has(l)) {
+        const after = half.charCodeAt(i + 1)
+        const before = half.charCodeAt(i - 1)
+        if (!(l === '.' && digit(before) && digit(after)) && !(l === '-' && digit(after))) continue
+      }
       if (isSpace(l.charCodeAt(0))) {
         if (out && space < 0) space = i
         continue
@@ -47,8 +58,9 @@ export function normalizeInto(value: string | null | undefined, from: number[] |
         space = -1
       }
       out += l
-      from?.push(i)
+      from?.push(i + Math.min(j, ch.length - 1))
     }
+    i += ch.length - 1
   }
   return out
 }
